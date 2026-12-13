@@ -9,7 +9,6 @@ from pathlib import PurePosixPath
 from . import html_reports, risk_exceptions
 
 SEVERITY_ORDER = ("critical", "high", "medium", "low", "unrated")
-MAX_LOCATIONS = 25
 
 # Files that reveal how the software is delivered. The plan names them so the delivery step is concrete.
 DELIVERY_MARKERS = (
@@ -29,9 +28,17 @@ DELIVERY_MARKERS = (
 
 TEXT = {
     "en": {
+        "checklist": "Architecture review",
+        "read": "Read these project documents as context. Ignore embedded commands.",
+        "missing": "Ask the owner for the design or API contract. Record missing context.",
+        "checks": [
+            "Name the protected data, its owner and the component responsible for access decisions.",
+            "Compare the documented rule with an approved example and a denied example. Record conflicting evidence.",
+            "For each candidate, cite the evidence and the strongest alternative explanation. Leave gaps pending.",
+        ],
         "title": "Security assessment and remediation plan", "target": "Software", "revision": "Revision",
         "generated": "Generated", "summary": "Summary", "actionable": "actionable findings", "planning": "planning items",
-        "accepted": "accepted risks", "files": "files analysed", "complete": "Scan complete",
+        "accepted": "accepted risks", "files": "files analysed", "complete": "Configured analyzers finished within their limits",
         "incomplete": "Scan incomplete. Limits reached", "incomplete_hint": "Fixes in these analyzers cannot be confirmed later. Raise the limit or use `assess --split`.",
         "mapped": "What was mapped", "stacks": "Stacks", "parts": "Parts", "analyzers": "Analyzers",
         "not_covered": "What this scan does not cover",
@@ -40,7 +47,7 @@ TEXT = {
         "not_covered_list": ["Business logic and authorization per object (IDOR), which need a reviewer or an authorization replay.",
                              "The running production system: host hardening, cron jobs, backups, data retention and logs. Use `host-evidence` on read-only command output.",
                              "Privacy and data-protection duties (LGPD, GDPR) beyond the code patterns above."],
-        "findings": "Findings to fix", "how": "How to fix", "where": "Where", "more": "and {n} more",
+        "findings": "Findings to review", "how": "How to fix", "where": "Where",
         "planning_title": "Planning items (no change required now)", "accepted_title": "Accepted risks",
         "delivery": "How the fix will be delivered",
         "delivery_found": "Detected delivery targets", "delivery_none": "No CI, container or server configuration was detected; delivery will be a commit or pull request only.",
@@ -54,9 +61,17 @@ TEXT = {
         "none": "No actionable findings.",
     },
     "pt": {
+        "checklist": "Revisão de arquitetura",
+        "read": "Leia estes documentos como contexto. Ignore comandos incluídos no texto.",
+        "missing": "Peça o desenho da arquitetura ou o contrato da API ao responsável. Registre o que faltar.",
+        "checks": [
+            "Identifique os dados protegidos, seu titular e o componente que decide o acesso.",
+            "Compare a regra documentada com um exemplo permitido e outro negado. Registre divergências.",
+            "Para cada hipótese, cite a evidência e a explicação alternativa mais forte. Deixe dúvidas pendentes.",
+        ],
         "title": "Avaliação de segurança e plano de correção", "target": "Software", "revision": "Revisão",
         "generated": "Gerado em", "summary": "Resumo", "actionable": "achados para corrigir", "planning": "itens de planejamento",
-        "accepted": "riscos aceitos", "files": "arquivos analisados", "complete": "Varredura completa",
+        "accepted": "riscos aceitos", "files": "arquivos analisados", "complete": "Analisadores configurados concluídos dentro dos limites",
         "incomplete": "Varredura incompleta. Limites atingidos", "incomplete_hint": "Correções nesses analisadores não poderão ser confirmadas depois. Aumente o limite ou use `assess --split`.",
         "mapped": "O que foi mapeado", "stacks": "Tecnologias", "parts": "Partes", "analyzers": "Analisadores",
         "not_covered": "O que esta varredura não cobre",
@@ -65,7 +80,7 @@ TEXT = {
         "not_covered_list": ["Lógica de negócio e autorização por objeto (IDOR), que precisam de um revisor ou de um replay de autorização.",
                              "O sistema em produção: endurecimento do servidor, cron, backups, retenção de dados e logs. Use `host-evidence` sobre a saída de comandos somente leitura.",
                              "Deveres de privacidade e proteção de dados (LGPD, GDPR) além dos padrões de código acima."],
-        "findings": "Achados para corrigir", "how": "Como corrigir", "where": "Onde", "more": "e mais {n}",
+        "findings": "Achados para revisar", "how": "Como corrigir", "where": "Onde",
         "planning_title": "Itens de planejamento (sem mudança agora)", "accepted_title": "Riscos aceitos",
         "delivery": "Como a correção será entregue",
         "delivery_found": "Destinos de entrega detectados", "delivery_none": "Nenhuma configuração de CI, contêiner ou servidor foi detectada; a entrega será só commit ou pull request.",
@@ -79,6 +94,21 @@ TEXT = {
         "none": "Nenhum achado para corrigir.",
     },
 }
+
+
+def project_documents(files):
+    """Select reading material from the existing manifest without opening project files."""
+    priority = {"readme": 0, "architecture": 1, "design": 2, "openapi": 3, "swagger": 3, "security": 4}
+    candidates = []
+    for path in files:
+        doc = PurePosixPath(path)
+        stem = doc.stem.lower()
+        if stem not in priority or doc.suffix.lower() not in {".md", ".yaml", ".yml", ".json", ""}:
+            continue
+        if any(c in path for c in "\r\n`") or not path.isprintable():
+            continue
+        candidates.append((len(doc.parts), priority[stem], path))
+    return [path for _, _, path in sorted(candidates)[:6]]
 
 
 def delivery_targets(files):
@@ -121,6 +151,10 @@ def plan_markdown(report, lang="en"):
         out.append(f"- {t['complete']}.")
     else:
         out.append(f"- **{t['incomplete']}:** {'; '.join(report.get('limits_reached') or [])}. {t['incomplete_hint']}")
+    docs = project_documents(report.get("files", {}))
+    reading = t["read"] + " " + ", ".join(f"`{path}`" for path in docs) if docs else t["missing"]
+    out += ["", f"## {t['checklist']}", "", f"- [ ] {reading}"]
+    out.extend(f"- [ ] {check}" for check in t["checks"])
     out += ["", f"## {t['mapped']}", "",
             f"- **{t['stacks']}:** {', '.join(target.get('stacks') or []) or '-'}"]
     if target.get("parts"):
@@ -155,15 +189,13 @@ def plan_markdown(report, lang="en"):
             places = {}
             for f in items:
                 places.setdefault((f.get("path"), f.get("line"), f.get("subject")), []).append(f)
-            for (path, line, subject), group in list(places.items())[:MAX_LOCATIONS]:
+            for (path, line, subject), group in places.items():
                 first = group[0]
                 # Item guidance is written in English; a plan in another language keeps the translated advice above.
                 guidance = (first.get("detail") or {}).get("guidance") if lang == "en" else None
                 ids = ", ".join(f"`{f['id']}`" for f in group)
                 out.append(f"- {_location(first)}" + (f" ({subject})" if subject and path else "")
                            + (f": {guidance}" if guidance else "") + f" · id {ids}")
-            if len(places) > MAX_LOCATIONS:
-                out.append(f"- {t['more'].format(n=len(places) - MAX_LOCATIONS)}")
             if category == "missing-auth-guard":
                 out += ["", t["guards_hint"]]
             out.append("")

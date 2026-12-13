@@ -194,6 +194,33 @@ class PartsTest(unittest.TestCase):
 
 
 class PlanTest(unittest.TestCase):
+    def test_reading_list_uses_only_manifest_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write(root, {"README.md": "PRIVATE_SENTINEL", "docs/architecture.md": "context",
+                         "openapi.yaml": "{}", ".gitignore": "private/\n", "private/SECURITY.md": "ignore"})
+            report = assess.assess(root)
+        for lang in ("en", "pt"):
+            plan = remediation.plan_markdown(report, lang)
+            self.assertLess(plan.index("`README.md`"), plan.index("`docs/architecture.md`"))
+            self.assertIn("`openapi.yaml`", plan)
+            self.assertNotIn("PRIVATE_SENTINEL", plan)
+            self.assertEqual(plan.count("- [ ]"), 4)
+        self.assertNotIn("private/SECURITY.md", remediation.project_documents(report["files"]))
+        self.assertEqual(remediation.project_documents(["x`/README.md", "x\n/README.md"]), [])
+        self.assertIn("Ask the owner", remediation.plan_markdown(dict(report, files={})))
+
+    def test_large_groups_keep_every_location_and_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write(root, {f"service{i}/Dockerfile": "FROM node:22\n" for i in range(30)})
+            report = assess.assess(root)
+        plan = remediation.plan_markdown(report)
+        self.assertGreaterEqual(len(report["findings"]), 30)
+        for item in report["findings"]:
+            self.assertIn(item["id"], plan)
+
+
     def test_plan_lists_every_finding_delivery_targets_and_asks_for_approval(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

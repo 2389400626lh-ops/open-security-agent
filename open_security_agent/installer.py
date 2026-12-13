@@ -42,13 +42,17 @@ SKILL_ROOTS = {
     "deepseek": ".dsh/skills",
 }
 
+REVIEW_RULE = """Start with `cybersec-discovery` in `.agents/skills/`. Read the project README and design contracts as context.
+Record the expected behavior, evidence and unresolved questions. Select specialist skills only when needed.
+Present the plan for approval before editing. Verify changes with the project's own regression tests.
+"""
+
 WINDSURF_RULE = """---
 trigger: model_decision
-description: Apply Open Security Agent adversarial Red Team review, Phase 0 discovery, and evidence-backed remediation when reviewing security, architecture, or configs.
+description: Review project architecture, controls and remediation evidence.
 ---
 
-Use the Open Security Agent skills installed in `.agents/skills/` starting with `cybersec-discovery` for Phase 0 stack fingerprinting and trust-boundary mapping. Follow the adaptive workflow: Discover -> Threat Model -> Multi-Layer Trace -> Independent Verification -> Boundary Fix -> Retest.
-"""
+""" + REVIEW_RULE
 
 COPILOT_INSTRUCTIONS = """---
 applyTo: "**"
@@ -56,13 +60,9 @@ applyTo: "**"
 
 # Open Security Agent
 
-When performing a security review, architecture audit, or vulnerability fix, follow the Open Security Agent skills installed in `.agents/skills/`. Start with `cybersec-discovery` to fingerprint the stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks (`cybersec-web-api`, `cybersec-architecture`, `cybersec-infrastructure`, `cybersec-dependencies`, `cybersec-ai-mcp`, `cybersec-audit`, `cybersec-retest`). Keep findings anchored to file/line or JSON-pointer evidence and verify fixes with benign regression tests.
-"""
+""" + REVIEW_RULE
 
-ANTIGRAVITY_RULE = """# Open Security Agent
-
-For security reviews and architecture audits, start with the `cybersec-discovery` skill in `.agents/skills/` to fingerprint the software stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks. Run `uvx open-security-agent@0.17.0 search "<topic>"` to query the bundled knowledge catalog. Challenge every finding against evidence before proposing fixes and verify remediations with regression tests.
-"""
+ANTIGRAVITY_RULE = "# Open Security Agent\n\n" + REVIEW_RULE
 
 
 def _dir_identical(source: Path, target: Path) -> bool:

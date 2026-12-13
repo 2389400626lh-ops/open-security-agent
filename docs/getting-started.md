@@ -10,13 +10,15 @@ pip install "open-security-agent[yaml]"
 
 The `yaml` extra lets the Kubernetes checks read YAML through PyYAML; the Sigma check also has a built-in reader. To try the tool without installing it, prefix any command with `uvx open-security-agent@0.17.0`.
 
-## 2. Assess a repository and read the findings report
+## 2. Read the contract and assess the checkout
+
+Read the application README and the design or API contract for the change. Write down the expected behavior and the revision. Run the example below from the directory containing `my-app`.
 
 ```sh
 open-security-agent assess --scope ./my-app --out ./reports/before --name "My App"
 ```
 
-Open `reports/before/findings-report.html` in a browser. It shows how many findings need action, how serious they are, what each type means, which files are most affected, and where each finding is with how to fix it. Add `--lang pt` for Portuguese. `--out` must be outside `--scope`.
+Start with the checklist in `reports/before/remediation-plan.md`. Open `reports/before/findings-report.html` in a browser. It shows how many findings need action, how serious they are, what each type means, which files are most affected, and where each finding is with how to fix it. Add `--lang pt` for Portuguese. `--out` must be outside `--scope`.
 
 ## 3. Fix, assess again, and read the fixes report
 

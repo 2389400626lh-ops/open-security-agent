@@ -2,4 +2,4 @@
 description: Apply Open Security Agent roles and evidence checks when reviewing local code, configuration or security architecture.
 alwaysApply: false
 ---
-Read AGENTS.md and agents/red.md at the root of the Open Security Agent checkout. For fixes use agents/security-builder.md. Compare separate before and after checkpoints.
+Start with the installed `.agents/skills/cybersec-discovery/SKILL.md`. Read the project's design and contracts as context. Use separate before and after checkpoints and verify approved fixes with the project's tests.

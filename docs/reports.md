@@ -148,3 +148,14 @@ When the owner decides not to fix a finding now, record the decision instead of 
 
 Run `assess --exceptions exceptions.json`. An excepted finding stays in the findings report with an *Accepted risk until* label, leaves *Findings to act on* and is shown in its own counter. When the date passes it counts again. An exception for a whole category with no file is refused, and an exception that matches no current finding is listed as stale. The fixes report never counts an accepted finding as fixed.
 
+
+## Evidence outside the checkout
+
+The plan lists up to six conventional project documents already present in the file manifest. It reads their paths only. The reviewer opens the relevant documents and records which requirements apply. An empty list can mean the files are outside the selected scope.
+
+| Question | Evidence to keep | Limit |
+| --- | --- | --- |
+| Which revision did we review? | Record the commit ID and whether the checkout had local changes. Use the same project name, root and options on both runs. | A checkout snapshot cannot establish what was present in older commits. |
+| Was Git history reviewed? | Attach the owner's existing, sanitized history review with its commit range, excluded refs and date. Keep only the report digest and decision in shared notes. | A shallow checkout or a missing report leaves historical coverage pending. |
+| Which browser policy was observed? | Review the supplied response with `python -m open_security_agent public-response --scope examples --artifact public-response.json`. Bind real captures to the page and release in the private ledger. | One response describes one page. Report-only policy and enforced policy have different effects. |
+| Is the scanner alert relevant? | Preserve the original Trivy or Semgrep report digest, rule and location. Check the deployment context and the maintainer's explanation. | Agreement between scanners alone cannot confirm a finding. Document why you dismissed it or keep it pending. |

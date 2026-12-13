@@ -15,7 +15,15 @@ Open Security Agent helps you and your coding agent review a change before shipp
 python -m open_security_agent assess --scope examples/before --name demo --out ../osa-demo
 ```
 
-Open `../osa-demo/findings-report.html` to see the findings for the sample Kubernetes worker. The [pilot guide](docs/pilots.md) walks through the second scan and the fixes report.
+Open `../osa-demo/remediation-plan.md` first. It lists the documents to read, review questions and the locations behind each finding. The [pilot guide](docs/pilots.md) walks through the second scan and the fixes report.
+
+### How to review a change
+
+1. **Read the design.** Pick one documented promise, such as “only the invoice owner can download it.” Record the relevant revision and who makes that decision.
+2. **Check the evidence.** Have Red question the assumption and look for an explanation that would clear the finding. Keep conflicting or missing evidence visible.
+3. **Verify the fix.** Run the application's own regression tests after the approved change. Compare the two reports and record what still needs review.
+
+[Architecture checklist and worked example](docs/security-roadmap.md) · [First run](docs/getting-started.md)
 
 [Project site](https://opensec.bernardoiannini.com/) · [Reports guide](docs/reports.md) · [Install as a plugin](#use-it-inside-your-coding-agent) · [What was measured](#what-was-measured) · [Changelog](CHANGELOG.md)
 
@@ -28,7 +36,7 @@ open-security-agent assess --scope ./my-app --out ./reports/before --name "My Ap
 # Read reports/before/remediation-plan.md, approve the plan, then apply the fixes in my-app.
 # On a monorepo add --split 'apps/*,packages' so one large part cannot make the whole run incomplete.
 open-security-agent assess --scope ./my-app --out ./reports/after --name "My App"
-open-security-agent fixes-report --before reports/before/assessment.json --after reports/after/assessment.json --out reports/fixes-report.html --manual ledger.md
+open-security-agent fixes-report --before reports/before/assessment.json --after reports/after/assessment.json --out reports/fixes-report.html
 ```
 
 `--manual` is optional: a markdown checklist of what the reviewers confirmed and fixed by hand (`- [x] M1 | medium | path:line | title | commit`), so the fix rate counts manual work next to what the analyzers verified. When the project authorizes through its own helpers (`requireOwner`, `denyUnlessAdmin`), `route-audit` learns them from the code; add names it cannot see with `--guards name1,name2` or `.osa.toml`.
@@ -36,7 +44,7 @@ open-security-agent fixes-report --before reports/before/assessment.json --after
 | Findings report | Fixes report |
 | --- | --- |
 | [![Findings report for OWASP Juice Shop](site/reports/findings-report.jpg)](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) | [![Fixes report for dvpwa](site/reports/fixes-report.jpg)](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) |
-| Counts, severity, the types of problem in plain language, the files most affected, and each finding's location and fix. [Live example](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) · [PT](https://opensec.bernardoiannini.com/reports/juice-shop-findings-pt.html) | Fix rate, fixed, still open and new findings, progress by severity and type, and proof that the code changed for every fix. [Live example](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) · [PT](https://opensec.bernardoiannini.com/reports/dvpwa-fixes-pt.html) |
+| Counts, severity, the types of problem in plain language, the files most affected, and each finding's location and fix. [Live example](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) · [PT](https://opensec.bernardoiannini.com/reports/juice-shop-findings-pt.html) | Fix rate, fixed, still open and new findings, progress by severity and type, and the evidence behind each closure. [Live example](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) · [PT](https://opensec.bernardoiannini.com/reports/dvpwa-fixes-pt.html) |
 
 Each report is one self-contained HTML file in the project's design, plus a PDF written next to it by default (`--no-pdf` skips it; the plan and the final handoff get one too). Both open offline, make no network request and are available in English or Portuguese (`--lang pt`). Paths the repository's `.gitignore` excludes, such as local backups and personal agent settings, are listed as local-only instead of being analyzed (`--include-ignored` analyzes them). Comparable assessments use file hashes to measure static closure. Confirm each fix with a regression test. A risk the owner accepts goes into an exceptions file with an owner, a reason and an expiry within a year (`assess --exceptions`): the finding stays in the report and leaves the count until the exception expires. [How the reports work](docs/reports.md)
 
@@ -59,9 +67,9 @@ Bring results from scanners you already use with `--scanner trivy=trivy.json` (C
 
 ## Use it inside your coding agent
 
-Open your project in Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode or DeepSeek and paste:
+Open your project in Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode or DeepSeek and use the matching install command below. Then paste this request:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.17.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Start with the project README, architecture decisions and API contract. Use `cybersec-discovery` to summarize the change and who can access the affected data. Show me the evidence, any conflicting information and the smallest proposed fix. Wait for approval before editing. Then run the relevant regression tests and show what remains open.
 
 | Coding agent | Install |
 | --- | --- |

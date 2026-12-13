@@ -2,6 +2,8 @@
 
 Open Security Agent needs Python 3.11 or newer. It runs locally, needs no account or model key, and never executes the code it reviews.
 
+For an existing service, start with the [production review checklist](production-review.md).
+
 ## 1. Install
 
 ```sh

@@ -205,10 +205,27 @@ class PlanTest(unittest.TestCase):
             self.assertLess(plan.index("`README.md`"), plan.index("`docs/architecture.md`"))
             self.assertIn("`openapi.yaml`", plan)
             self.assertNotIn("PRIVATE_SENTINEL", plan)
-            self.assertEqual(plan.count("- [ ]"), 4)
+            self.assertEqual(plan.count("- [ ]"), 7)
         self.assertNotIn("private/SECURITY.md", remediation.project_documents(report["files"]))
         self.assertEqual(remediation.project_documents(["x`/README.md", "x\n/README.md"]), [])
         self.assertIn("Ask the owner", remediation.plan_markdown(dict(report, files={})))
+
+    def test_release_decision_includes_coverage_gaps_even_with_no_findings(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report = assess.assess(Path(temp))
+        for lang in ("en", "pt"):
+            labels = remediation.TEXT[lang]
+            self.assertNotIn(labels["hold"], remediation.plan_markdown(report, lang))
+            limited = dict(report, complete=True, limits_reached=["file-manifest: limit"])
+            missing = report.copy()
+            del missing["complete"]
+            for partial in (dict(report, complete=False), missing, limited):
+                plan = remediation.plan_markdown(partial, lang)
+                self.assertIn(labels["hold"], plan)
+                self.assertIn(labels["delivery_none"], plan)
+                self.assertNotIn(labels["complete"], plan)
+                for item in labels["release_checks"]:
+                    self.assertIn(f"- [ ] {item}", plan)
 
     def test_large_groups_keep_every_location_and_id(self):
         with tempfile.TemporaryDirectory() as temp:

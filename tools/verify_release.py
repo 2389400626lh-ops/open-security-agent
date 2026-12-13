@@ -27,6 +27,13 @@ def verify():
         rows=catalog(db)
         ids = {note["id"] for note in rows}
         domains = {note["domain"] for note in rows}
+        skills = list((ROOT / "skills").glob("*/SKILL.md"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        site = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        if f"{len(skills)} skills and {len(rows)} notes across {len(domains)} domains" not in readme:
+            raise ValueError("Update the skill and catalog totals in README.md")
+        if f">{len(rows)} local notes<" not in site:
+            raise ValueError("Update the catalog total on the project site")
         if not set(ARTICLES.values()) <= ids or not set(DOMAINS.values()) <= domains:
             raise ValueError("A historical catalog alias has no canonical target")
         if ids.intersection(ARTICLES) or domains.intersection(DOMAINS):

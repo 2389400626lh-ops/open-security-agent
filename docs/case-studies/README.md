@@ -1,14 +1,23 @@
 # Case studies
 
-Three runs of the toolkit against public projects that are deliberately vulnerable or official demos. All runs were made on 2026-12-06 on Windows 11 with Python 3.13.15, from toolkit revision `db45dbf`.
+## Production reviews
+
+The completed reviews covered a five-application monorepo, a multi-tenant SaaS product and a payments platform. The following records contain owner-reported aggregates from private deployments.
+
+- [Monorepo and server](first-production-pilot.md) shows why the team separated agent permissions, application behavior and host configuration.
+- [SaaS and payments](pilots-2-and-3.md) documents disagreements between the first report and the final review, plus the regression tests added in response.
+
+Use the [production checklist](../production-review.md) to record the same decisions on a new release.
+
+## Public examples
+
+The three studies below used deliberately vulnerable applications or official demos. All runs were made on 2026-12-06 on Windows 11 with Python 3.13.15, from toolkit revision `db45dbf`.
 
 ## Method and limits
 
 Each target was cloned with `git clone --depth 1` and the commit recorded. Target files were read as data and nothing from a target was executed. Kubernetes YAML was split into one JSON document per resource with a small PyYAML script (below), because `review` and `retest-manifests` accept one JSON workload per file. Every count in these pages comes from tool output, and every example marked confirmed was checked by opening the file in the target at the pinned commit. The tools report declarations and identifier matches. They do not prove reachability or exploitability, they do not render Helm templates, and they see nothing outside the files they were given. A candidate from `crypto-inventory` is a name match until a reviewer opens the call site, so the crypto study reports how many candidates survived that check. The runs cover `review`, `retest-manifests`, `crypto-inventory` (JSON and CBOM) and `cbom-triage`. The `scan` importer for Checkov, Gitleaks and OSV exports was not exercised because no scanner was run against the targets.
 
 ## Studies
-
-The [first production pilot](first-production-pilot.md) (2026-12-07, version 0.13.0) ran on private software, so it reports aggregate numbers only: precision by finding group, coverage against five auditor agents and the production host, and each toolkit change it caused. The [second and third production pilots](pilots-2-and-3.md) (December 2026, versions 0.15.0 and 0.16.0) map each false-positive and reporting root cause to the change and regression test that now pins it.
 
 | Study | Target | Pinned commit | Commands | Headline numbers |
 | --- | --- | --- | --- | --- |

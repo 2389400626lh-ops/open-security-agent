@@ -1,4 +1,4 @@
-# First production pilot: a monorepo and its server
+# Production review · five applications and their server
 
 The first run of the toolkit on software in production, by its owner, on 2026-12-07 with version 0.13.0. The target was a private TypeScript monorepo (five applications and shared packages, 3,669 files in the first manifest) with its agent harness and the VPS that serves it. The target is private, so this page keeps only aggregate numbers: no names, paths, findings or configuration from it. Every number comes from the scanner's JSON, the auditors' records or the session history; estimates are marked.
 

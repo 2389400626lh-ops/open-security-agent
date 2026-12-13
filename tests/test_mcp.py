@@ -102,6 +102,8 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             ra_data = getattr(ra, "structured_content", getattr(ra, "structuredContent", None))
             self.assertEqual(ra_data["high_confidence_count"], 1)
             tools=await client.list_tools()
+            readme = (ROOT / "README.md").read_text(encoding="utf-8")
+            self.assertIn(f"MCP server exposes {len(tools.tools)} tools", readme)
             self.assertEqual({t.name for t in tools.tools},{
                 "final_report","find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
                 "review_cluster","retest_cluster",

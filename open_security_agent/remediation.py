@@ -39,6 +39,7 @@ TEXT = {
         "title": "Security assessment and remediation plan", "target": "Software", "revision": "Revision",
         "generated": "Generated", "summary": "Summary", "actionable": "actionable findings", "planning": "planning items",
         "accepted": "accepted risks", "files": "files analysed", "complete": "Configured analyzers finished within their limits",
+        "unknown": "Completion could not be verified. Check the original assessment before release.",
         "incomplete": "Scan incomplete. Limits reached", "incomplete_hint": "Fixes in these analyzers cannot be confirmed later. Raise the limit or use `assess --split`.",
         "mapped": "What was mapped", "stacks": "Stacks", "parts": "Parts", "analyzers": "Analyzers",
         "not_covered": "What this scan does not cover",
@@ -50,14 +51,23 @@ TEXT = {
         "findings": "Findings to review", "how": "How to fix", "where": "Where",
         "planning_title": "Planning items (no change required now)", "accepted_title": "Accepted risks",
         "delivery": "How the fix will be delivered",
-        "delivery_found": "Detected delivery targets", "delivery_none": "No CI, container or server configuration was detected; delivery will be a commit or pull request only.",
+        "delivery_found": "Deployment clues to confirm with the owner",
+        "delivery_none": "Deployment path unknown. Ask who releases this build and how to reverse it.",
+        "release": "Release decision",
+        "hold": "Coverage is incomplete. Resolve the limits or document the gap with the release owner before proceeding.",
+        "release_checks": [
+            "Link the approved revision to the deployed artifact and the regression results.",
+            "Assign an owner and review date to each exception. Record any missing evidence.",
+            "Agree on a rollback trigger, the person monitoring it and a tested recovery path.",
+        ],
         "steps": "Plan",
-        "steps_list": ["Fix the findings above in order of severity, one group at a time, with a regression test for each behaviour change.",
-                       "Run the project's own test suite and linters.",
-                       "Run `assess` again and `fixes-report` against this assessment; a fix counts only when its file changed and the finding is gone.",
-                       "Commit on a branch and open a pull request.",
-                       "Deploy through the targets detected above. Every production step (deploy, server change, migration, secret rotation) is shown first and runs only after a separate approval."],
-        "approval": "Approval", "approval_text": "Nothing has been changed yet. Reply **approve** (or *pode seguir*) to start the plan, or name the findings to skip or accept as risk.",
+        "steps_list": [
+            "Confirm the impact and supporting evidence before choosing a fix. Record dismissed items with reasons.",
+            "Apply approved changes with regression tests. Run the project tests and linters.",
+            "Repeat `assess` with the same scope and options. Record the verification state from `fixes-report` and the application test results separately.",
+            "Request separate approval for each production action. After rollout, confirm the running revision and expected behavior.",
+        ],
+        "approval": "Approval", "approval_text": "Nothing has been changed yet. Reply **approve** to authorize code changes only, or name the findings to skip or accept as risk.",
         "none": "No actionable findings.",
     },
     "pt": {
@@ -72,6 +82,7 @@ TEXT = {
         "title": "Avaliação de segurança e plano de correção", "target": "Software", "revision": "Revisão",
         "generated": "Gerado em", "summary": "Resumo", "actionable": "achados para corrigir", "planning": "itens de planejamento",
         "accepted": "riscos aceitos", "files": "arquivos analisados", "complete": "Analisadores configurados concluídos dentro dos limites",
+        "unknown": "Conclusão não verificada. Confira a avaliação original antes da publicação.",
         "incomplete": "Varredura incompleta. Limites atingidos", "incomplete_hint": "Correções nesses analisadores não poderão ser confirmadas depois. Aumente o limite ou use `assess --split`.",
         "mapped": "O que foi mapeado", "stacks": "Tecnologias", "parts": "Partes", "analyzers": "Analisadores",
         "not_covered": "O que esta varredura não cobre",
@@ -83,14 +94,23 @@ TEXT = {
         "findings": "Achados para revisar", "how": "Como corrigir", "where": "Onde",
         "planning_title": "Itens de planejamento (sem mudança agora)", "accepted_title": "Riscos aceitos",
         "delivery": "Como a correção será entregue",
-        "delivery_found": "Destinos de entrega detectados", "delivery_none": "Nenhuma configuração de CI, contêiner ou servidor foi detectada; a entrega será só commit ou pull request.",
+        "delivery_found": "Possíveis destinos de entrega a confirmar com o responsável",
+        "delivery_none": "Destino de entrega desconhecido. Confirme quem publica a versão e como reverter a mudança.",
+        "release": "Decisão de publicação",
+        "hold": "Cobertura incompleta. Resolva os limites ou documente a pendência com o responsável pela publicação antes de prosseguir.",
+        "release_checks": [
+            "Vincule a revisão aprovada ao artefato implantado e aos resultados dos testes de regressão.",
+            "Registre o responsável e a data de revisão de cada exceção. Liste evidências pendentes.",
+            "Defina quando reverter, quem acompanha os sinais e como restaurar o serviço com um procedimento já testado.",
+        ],
         "steps": "Plano",
-        "steps_list": ["Corrigir os achados acima por ordem de gravidade, um grupo por vez, com teste de regressão para cada mudança de comportamento.",
-                       "Rodar a suíte de testes e os linters do próprio projeto.",
-                       "Rodar `assess` de novo e `fixes-report` contra esta avaliação; uma correção só conta quando o arquivo mudou e o achado sumiu.",
-                       "Fazer commit num branch e abrir um pull request.",
-                       "Publicar pelos destinos detectados acima. Cada passo em produção (deploy, mudança no servidor, migration, troca de segredo) é mostrado antes e só roda depois de uma aprovação própria."],
-        "approval": "Aprovação", "approval_text": "Nada foi alterado ainda. Responda **pode seguir** para iniciar o plano, ou diga quais achados pular ou aceitar como risco.",
+        "steps_list": [
+            "Confirme o impacto e as evidências antes de escolher a correção. Justifique os descartes.",
+            "Aplique as mudanças aprovadas com testes de regressão. Rode os testes e os linters do projeto.",
+            "Repita `assess` com o mesmo escopo e opções. Registre separadamente o estado de verificação de `fixes-report` e o resultado dos testes da aplicação.",
+            "Peça aprovação separada para cada ação em produção. Após a implantação, confirme a revisão em execução e o comportamento esperado.",
+        ],
+        "approval": "Aprovação", "approval_text": "Nada foi alterado ainda. Responda **pode seguir** para autorizar apenas as mudanças de código, ou diga quais achados pular ou aceitar como risco.",
         "none": "Nenhum achado para corrigir.",
     },
 }
@@ -147,10 +167,14 @@ def plan_markdown(report, lang="en"):
             + ", ".join(f"{sum(1 for f in actionable if f['severity'] == s)} {sev_label(s)}" for s in SEVERITY_ORDER
                         if any(f["severity"] == s for f in actionable)) + ")" if actionable else f"- {t['none']}",
             f"- **{len(planning)}** {t['planning']} · **{len(accepted)}** {t['accepted']} · **{len(report.get('files', {}))}** {t['files']}"]
-    if report.get("complete", True):
+    limits = report.get("limits_reached") or []
+    complete = report.get("complete") is True and not limits
+    if complete:
         out.append(f"- {t['complete']}.")
+    elif limits:
+        out.append(f"- **{t['incomplete']}:** {'; '.join(limits)}. {t['incomplete_hint']}")
     else:
-        out.append(f"- **{t['incomplete']}:** {'; '.join(report.get('limits_reached') or [])}. {t['incomplete_hint']}")
+        out.append(f"- **{t['unknown']}**")
     docs = project_documents(report.get("files", {}))
     reading = t["read"] + " " + ", ".join(f"`{path}`" for path in docs) if docs else t["missing"]
     out += ["", f"## {t['checklist']}", "", f"- [ ] {reading}"]
@@ -219,5 +243,9 @@ def plan_markdown(report, lang="en"):
         out.append(t["delivery_none"])
     out += ["", f"## {t['steps']}", ""]
     out += [f"{i}. {line}" for i, line in enumerate(t["steps_list"], 1)]
+    out += ["", f"## {t['release']}", ""]
+    if not complete:
+        out += [f"**{t['hold']}**", ""]
+    out.extend(f"- [ ] {check}" for check in t["release_checks"])
     out += ["", f"## {t['approval']}", "", t["approval_text"], ""]
     return "\n".join(out)

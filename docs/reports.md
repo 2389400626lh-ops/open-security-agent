@@ -63,7 +63,7 @@ Completeness is judged per analyzer. When one analyzer stops at a limit, only it
 
 ## Work confirmed by hand
 
-Most real problems in the pilots were found by reviewers working through the method, outside what the analyzers see. `fixes-report --manual ledger.md` counts that work. Write one finding per line:
+In the [production reviews](case-studies/README.md), reviewers recorded fixes outside the static assessment. `fixes-report --manual ledger.md` counts that work. Write one finding per line:
 
 ```markdown
 - [x] M1 | medium | src/app/api/admin/users/[id]/route.ts:35 | role check missing on user creation | commit 4f2a9c1
@@ -106,7 +106,11 @@ Each analyzer reads within fixed budgets so a scan always ends. When a budget is
 
 ## The plan and the approval gate
 
-`assess` also writes `remediation-plan.md` (`--lang pt` for Portuguese): every actionable finding grouped by severity and type with its location, ID and fix; the planning items and accepted risks; what this scan does not cover; the delivery targets it detected (GitHub Actions, Dockerfiles, Compose, Kubernetes or Helm, Terraform, nginx, deploy scripts); and the steps that follow. It ends by asking the owner to approve. A coding agent following the Red Team brief presents this plan and waits for the answer before changing code, and asks again before each production step. Re-render it with `open-security-agent remediation-plan assessment.json --out plan.md`.
+The assessment writes `remediation-plan.md` in English or Portuguese (`--lang pt`). It groups findings by severity and type, with the location, ID and suggested fix. It lists planning items, accepted risks, coverage gaps and clues about how the project ships. Confirm the delivery path with its owner.
+
+The [release checklist](production-review.md#make-the-release-decision) asks for regression evidence, exception owners and rollback criteria. A warning appears if completion is unknown, false or contradicted by recorded limits. The checklist guides a human decision. It cannot block a deployment.
+
+Approval of the plan covers code changes only. Request separate authorization for each production action. To regenerate the plan from a saved report, run `open-security-agent remediation-plan assessment.json --out plan.md`.
 
 ## Host evidence
 

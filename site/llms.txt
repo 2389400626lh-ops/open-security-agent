@@ -1,6 +1,6 @@
 # Open Security Agent
 
-> Open-source security toolkit for code and AI coding agents, created and maintained by Bernardo Iannini (https://www.bernardoiannini.com). It assesses a repository statically, writes a findings report and a fixes report, and gives any coding agent eight security roles backed by a cited knowledge base.
+> Review security changes with your coding agent. Compare local assessments, check the evidence behind fixes and track unresolved risks through deployment.
 
 - Author: [Bernardo Iannini](https://www.bernardoiannini.com/), Full Stack Developer & AI Designer
 - Source code: https://github.com/iannini25/open-security-agent (Apache 2.0)
@@ -9,12 +9,16 @@
 
 ## What it does
 
-- `assess` runs every static analyzer on a repository and writes `assessment.json` plus a self-contained HTML findings report; `fixes-report` compares two assessments and counts a finding as fixed only when its file changed. Reports are offline, in English or Portuguese, and contain no source code or secrets.
-- `route-audit` finds routes that change data or reach a record by ID without the authorization check their neighbours have (broken access control, IDOR/BOLA). `taint-slice` follows request data, route parameters and AI-tool arguments across functions in Python and JavaScript/TypeScript to SQL, NoSQL, shell, eval/vm, deserialization, HTTP, file and template sinks. `authz-replay` verifies authorization differentially against a local loopback server across owner, anonymous and peer principals.
-- Cryptography and post-quantum readiness: private keys, disabled TLS verification, unsafe JWT settings, weak keys and algorithms, and a five-wave NIST IR 8547 migration plan (`crypto-inventory`, `pqc-plan`, `handshake-evidence`, `x509-evidence`, CycloneDX CBOM).
-- Kubernetes manifest review, AI skill auditing, structural review of agent hooks, permissions and MCP server definitions (`agent-config`), accepted-risk exceptions with an owner and expiry, Sigma rule validation, SOC alert correlation, and import of Bandit, Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner and Trivy exports.
-- Eight review roles (Red, Blue, Yellow, Purple, Orange, Green, White, Teal), nine skills, and 151 local security notes in 22 domains with primary sources, mapped to OWASP Top 10:2025, ASVS 5.0 and MITRE ATT&CK.
-- Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek, as a plugin or a local MCP server (30 tools).
+- Read the design and identify the control owner. Use the local assessment to prepare an approval plan. Keep original evidence and a separate assessment for the revised build.
+- The findings report lists candidates. The fixes report compares revisions. Keep regression results, reviewer decisions and accepted risks distinct. Reports are available in English and Portuguese as offline HTML and PDF.
+- Use the project catalog for guidance on application security, infrastructure, cryptography, post-quantum migration, supply chains, agent permissions and recovery. Project-specific evidence determines the review outcome.
+- Client adapters cover Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek. Check the client guide for the supported layout and host requirements.
+
+## Production use
+
+- [Release checklist](https://github.com/iannini25/open-security-agent/blob/main/docs/production-review.md)
+- [Production reviews and public case studies](https://github.com/iannini25/open-security-agent/blob/main/docs/case-studies/README.md)
+- [Benchmark methods and limitations](https://github.com/iannini25/open-security-agent/blob/main/docs/validation.md)
 
 ## Examples
 
